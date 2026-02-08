@@ -30,4 +30,8 @@ export class CustomErrorHandler extends Error {
   static InternalServerError(message: string,errors: any[] = []): CustomErrorHandler {
     return new CustomErrorHandler(500, message, errors);
   }
+
+  static Conflict(message: string,errors: any[] = []): CustomErrorHandler {
+    return new CustomErrorHandler(409, message, errors);
+  }
 }

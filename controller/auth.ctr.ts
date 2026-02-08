@@ -6,8 +6,9 @@ import { sendMail } from "../utils/email-sender.js";
 import type { CreateAuthDto } from "../dto/auth.dto.js";
 import { accessToken, refreshToken } from "../utils/token-generator.js";
 
+Auth.sync({force: false})
 //Register
-const Register = async (req: Request, res: Response, next: NextFunction) => {
+const register = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { username, email, password, role } = req.body as CreateAuthDto;
     const foundedUser = await Auth.findOne({ where: { email } });
@@ -61,9 +62,8 @@ const verify = async (req: Request, res: Response, next: NextFunction) => {
       throw CustomErrorHandler.BadRequest("Wrong verification code");
     }
 
-    await Auth.update(
-      { isVerified: true, otp: null, otpTime: null },
-      { where: { id: foundedUser.dataValues.id } },
+    await foundedUser.update(
+      { isVerified: true, otp: null, otpTime: null }
     );
 
     interface Payload {
@@ -86,10 +86,12 @@ const verify = async (req: Request, res: Response, next: NextFunction) => {
     res.cookie("access_token", access_token, {
       httpOnly: true,
       maxAge: 1000 * 60 * 15,
+      path: "/",
     });
     res.cookie("refresh_token", refresh_token, {
       httpOnly: true,
       maxAge: 1000 * 60 * 60 * 24 * 15,
+      path: "/",
     });
 
     res.status(200).json({
@@ -115,7 +117,7 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
       throw CustomErrorHandler.UnAuthorized("User not found");
     }
 
-    if (!foundedUser.isVerified) {
+    if (!foundedUser.dataValues.isVerified) {
       throw CustomErrorHandler.UnAuthorized("Please verify your account");
     }
 
@@ -146,10 +148,12 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
     res.cookie("access_token", access_token, {
       httpOnly: true,
       maxAge: 1000 * 60 * 15,
+      path: "/",
     });
     res.cookie("refresh_token", refresh_token, {
       httpOnly: true,
       maxAge: 1000 * 60 * 60 * 24 * 15,
+      path: "/",
     });
 
     res.status(200).json({ message: "Success", access_token });
@@ -255,8 +259,8 @@ const forgotPassword = async (req: Request, res: Response, next: NextFunction) =
     const access_token = accessToken(payload);
     const refresh_token = refreshToken(payload);
 
-    res.cookie("access_token", access_token, { httpOnly: true, maxAge: 1000 * 60 * 15 });
-    res.cookie("refresh_token", refresh_token, { httpOnly: true, maxAge: 1000 * 60 * 60 * 24 * 15 });
+    res.cookie("access_token", access_token, { httpOnly: true, maxAge: 1000 * 60 * 15,path: "/" });
+    res.cookie("refresh_token", refresh_token, { httpOnly: true, maxAge: 1000 * 60 * 60 * 24 * 15,path: "/" });
     res.status(200).json({ message: "Password successfully changed", access_token });
     } catch (error) {
         next(error)
@@ -272,12 +276,24 @@ const changePassword = async (req: Request, res: Response, next: NextFunction) =
     try {
         const {id} = req.params
         const newId = Number(id as string)
+         if (isNaN(newId)) {
+      throw CustomErrorHandler.BadRequest("Invalid user id");
+    }
         const {old_password, new_password} = req.body as changePasswordDto
-        const foundedUser = await Auth.findOne({where: {email}})
+        const foundedUser = await Auth.findByPk(newId)
         if(!foundedUser){
             throw CustomErrorHandler.UnAuthorized("User not found")
         }
+        const isMatch = await bcrypt.compare(old_password, foundedUser.password)
+        if(!isMatch){
+            throw CustomErrorHandler.BadRequest("Old password is incorrect")
+        }
+         const hashedPassword = await bcrypt.hash(new_password, 12);
+         await foundedUser.update({ password: hashedPassword})
+         res.status(200).json({ message: "Password successfully changed" });
     } catch (error) {
         next(error)
     }
 }
+
+export {register, verify, login, logout, resendOtp, forgotPassword, changePassword}

@@ -1,10 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
 import { CustomErrorHandler } from "../utils/custom-error-handler.js";
-import { Category } from "../model/category.model.js";
 import type { CreateCategoryDto, UpdateCategoryDto } from "../dto/category.dto.js";
+import Category from "../model/category.model.js";
 
 
-
+Category.sync({force: false})
 export const getAllCategory = async(req: Request, res: Response, next: NextFunction) => {
     try {
         const categories = await Category.findAll()
@@ -16,14 +16,14 @@ export const getAllCategory = async(req: Request, res: Response, next: NextFunct
 
 export const addCategory = async(req: Request, res: Response, next: NextFunction) => {
     try {
-        const {name, country} = req.body as CreateCategoryDto
-        const existingCategory = await Category.findOne({where: {name: name}})
+        const {title} = req.body as CreateCategoryDto
+        const existingCategory = await Category.findOne({where: {title}})
         if(existingCategory){
             throw CustomErrorHandler.BadRequest("Category already exists")
         }
-        await Category.create({name,country})
+        await Category.create({title})
         res.status(201).json({
-            message: "Added category"
+            message: "Category added"
         })
     } catch (error: any) {
         next(error)
@@ -47,15 +47,18 @@ export const getOneCategory = async(req: Request, res: Response, next: NextFunct
 export const updateCategory = async(req: Request, res: Response, next: NextFunction) => {
     try {
         const {id} = req.params
-        const {name, country} = req.body as UpdateCategoryDto
+        const {title} = req.body as UpdateCategoryDto
 
         const newId = Number(id as string)
+         if (isNaN(newId)) {
+      throw CustomErrorHandler.BadRequest("Invalid category id");
+    }
         const foundedCategory = await Category.findByPk(newId)
         if(!foundedCategory){
             throw CustomErrorHandler.NotFound("Category not found")
         }
 
-        await foundedCategory.update({name, country}, {where: {id: newId}}) 
+        await foundedCategory.update(title as UpdateCategoryDto) 
         res.status(200).json({
             message: "Category updated"
         })

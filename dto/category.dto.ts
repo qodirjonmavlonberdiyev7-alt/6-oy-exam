@@ -1,9 +1,7 @@
 export interface CreateCategoryDto {
-    name: string;
-    country: string
+    title: string;
 }
 
 export interface UpdateCategoryDto {
-    name?: string;
-    country?: string
+    title?: string;
 }

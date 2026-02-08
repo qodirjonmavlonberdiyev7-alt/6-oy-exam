@@ -1,23 +1,19 @@
 export interface CreateProductDto {
-  name: string;
+  title: string;
   description?: string;
+  quantity: number;
   price: string;
-  aksiya?: number;
-  image_url?: string;
-  brandId: number;
-  categoryId: number;
-  chegirma?: number;
+  categoryId?: number;
+  extra?: Record<string, any>;
 }
 
 export interface UpdateProductDto {
-  id: number; 
-  name?: string;
+  id?: number; 
+  title?: string;
   description?: string;
   price?: string;
-  aksiya?: number;
-  image_url?: string;
-  brandId?: number;
+  quantity?: number;
   categoryId?: number;
-  chegirma?: number;
+   extra?: Record<string, any>;
 }
 

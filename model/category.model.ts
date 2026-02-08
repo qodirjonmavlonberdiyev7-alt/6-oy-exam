@@ -1,9 +1,12 @@
-import { DataTypes, Model } from "sequelize";
+import { DataTypes, Model} from "sequelize";
 import sequelize from "../config/config.js";
 
-export class Category extends Model {
-  name!: string;
-  country!: string;
+class Category extends Model{
+id!: number;
+title!: string;
+adminId!:number;
+description?: string;
+image_url!: string
 }
 
 Category.init(
@@ -13,18 +16,32 @@ Category.init(
       autoIncrement: true,
       primaryKey: true,
     },
-    name: {
-      type: DataTypes.STRING,
+    title: {
+      type: DataTypes.STRING(100),
       allowNull: false,
+      unique: true,
+      validate: {
+        notEmpty: { msg: "Category name is required" },
+        len: { args: [2, 100], msg: "Category name must be 2-100 characters" }
+      }
     },
-    country: {
-      type: DataTypes.STRING,
-      allowNull: false,
+    description: {
+      type: DataTypes.TEXT,
+      allowNull: false
     },
+    image_url: {
+      type: DataTypes.STRING(500),
+      allowNull: false
+    },
+    adminId: {
+      type: DataTypes.INTEGER,
+    }
   },
   {
-    tableName: "category",
-    timestamps: true,
     sequelize,
-  },
+    tableName: "categories",
+    timestamps: true
+  }
 );
+
+export default Category;

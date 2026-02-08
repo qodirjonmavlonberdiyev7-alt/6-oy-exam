@@ -3,6 +3,8 @@ import { Product } from "../model/product.model.js"
 import type { CreateProductDto, UpdateProductDto } from "../dto/product.dto.js"
 import { CustomErrorHandler } from "../utils/custom-error-handler.js"
 
+
+Product.sync({force: false})
 export const getAllProducts = async(req: Request, res: Response, next: NextFunction) => {
     try {
         const products = await Product.findAll()
@@ -14,14 +16,14 @@ export const getAllProducts = async(req: Request, res: Response, next: NextFunct
 
 export const addProduct = async(req: Request, res: Response, next: NextFunction) => {
     try {
-        const {name, description, price, aksiya, image_url, brandId, categoryId, chegirma} = req.body as CreateProductDto;
+        const {title, description,quantity, price, categoryId,extra} = req.body as CreateProductDto;
 
         const existingProduct = await Product.findOne({where: {name}});
         if(existingProduct){
             throw CustomErrorHandler.BadRequest("Product already exists");
         }
 
-        await Product.create({name, description, price, aksiya, image_url, brandId, categoryId, chegirma});
+        await Product.create({name, description, price,quantity, categoryId,extra});
 
         res.status(201).json({ message: "Product added" });
     } catch (error: any) {
@@ -46,7 +48,7 @@ export const getOneProduct = async(req: Request, res: Response, next: NextFuncti
 export const updateProduct = async(req: Request, res: Response, next: NextFunction) => {
     try {
         const {id} = req.params;
-        const {name, description, price, aksiya, image_url, brandId, categoryId, chegirma} = req.body as UpdateProductDto
+        const {title, description, price,quantity, categoryId} = req.body as UpdateProductDto
         const newId = Number(id as string);
         const foundedProduct = await Product.findByPk(newId);
         if(!foundedProduct){
