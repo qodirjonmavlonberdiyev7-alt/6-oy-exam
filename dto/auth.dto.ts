@@ -1,20 +1,26 @@
-
-export interface CreateAuthDto {
-  username: string;  
-  email: string;        
+export interface CreateRegisterDto {
+  username: string;
+  email: string;
   password: string;
-  role?: "superadmin" | "admin" | "user";
-  isVerified?: boolean;   
-  otp?: string;          
-  otpTime?: Date;        
+  role?: string;
 }
 
-export interface UpdateAuthDto {
-  username?: string;     
-  email?: string;         
-  password?: string;      
-  role?: "superadmin" | "admin" | "user";
-  isVerified?: boolean;   
-  otp?: string;           
-  otpTime?: Date;         
+export interface verifyOtpDto {
+  email: string;
+  otp: string;
+}
+
+export interface loginDto {
+  email: string;
+  password: string;
+}
+
+export interface ResendOtpDto {
+  email: string;
+}
+
+export interface forgotPasswordDto {
+  email: string;
+  otp: string;
+  new_password: string;
 }

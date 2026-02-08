@@ -7,7 +7,6 @@ export class CustomErrorHandler extends Error {
     this.status = status;
     this.errors = errors;
 
-    // TypeScriptda Error extend qilinganda prototype set qilish tavsiya etiladi
     Object.setPrototypeOf(this, CustomErrorHandler.prototype);
   }
 

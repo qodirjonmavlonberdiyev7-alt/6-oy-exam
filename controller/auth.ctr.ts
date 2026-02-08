@@ -3,14 +3,14 @@ import bcrypt from "bcryptjs";
 import { Auth } from "../model/auth.model.js";
 import { CustomErrorHandler } from "../utils/custom-error-handler.js";
 import { sendMail } from "../utils/email-sender.js";
-import type { CreateAuthDto } from "../dto/auth.dto.js";
+import type {CreateRegisterDto, forgotPasswordDto, loginDto, ResendOtpDto, verifyOtpDto } from "../dto/auth.dto.js";
 import { accessToken, refreshToken } from "../utils/token-generator.js";
 
 Auth.sync({force: false})
 //Register
 const register = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { username, email, password, role } = req.body as CreateAuthDto;
+    const { username, email, password, role } = req.body as CreateRegisterDto;
     const foundedUser = await Auth.findOne({ where: { email } });
     if (foundedUser) {
       throw CustomErrorHandler.UnAuthorized("User already exists");
@@ -41,10 +41,6 @@ const register = async (req: Request, res: Response, next: NextFunction) => {
 
 //Verify
 const verify = async (req: Request, res: Response, next: NextFunction) => {
-  interface verifyOtpDto {
-    email: string;
-    otp: string;
-  }
   try {
     const { email, otp } = req.body as verifyOtpDto;
     const foundedUser = await Auth.findOne({ where: { email } });
@@ -105,10 +101,6 @@ const verify = async (req: Request, res: Response, next: NextFunction) => {
 
 //login?????????
 const login = async (req: Request, res: Response, next: NextFunction) => {
-  interface loginDto {
-    email: string;
-    password: string;
-  }
   try {
     const { email, password } = req.body as loginDto;
     const foundedUser = await Auth.findOne({ where: { email } });
@@ -162,34 +154,9 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
-//Logout
-
-const logout = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    res.clearCookie("access_token", {
-      httpOnly: true,
-      secure: true,
-      sameSite: "strict",
-    });
-    res.clearCookie("refresh_token", {
-      httpOnly: true,
-      secure: true,
-      sameSite: "strict",
-    });
-    res.status(200).json({
-      message: "Logged out successfully",
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
 //Resend OTP
 
 const resendOtp = async (req: Request, res: Response, next: NextFunction) => {
-  interface ResendOtpDto {
-    email: string;
-  }
   try {
     const { email } = req.body as ResendOtpDto;
     const foundedUser = await Auth.findOne({ where: { email } });
@@ -220,11 +187,6 @@ const resendOtp = async (req: Request, res: Response, next: NextFunction) => {
 
 //Forgot Password
 const forgotPassword = async (req: Request, res: Response, next: NextFunction) => {
-    interface forgotPasswordDto {
-        email: string;
-        otp: string;
-        new_password: string;
-    }
     try {
         const {email, otp, new_password} = req.body as forgotPasswordDto
         const foundedUser = await Auth.findOne({where: {email}})
@@ -267,33 +229,5 @@ const forgotPassword = async (req: Request, res: Response, next: NextFunction) =
     }
 }
 
-//change Password
-const changePassword = async (req: Request, res: Response, next: NextFunction) => {
-     interface changePasswordDto {
-        old_password: string;
-        new_password: string;
-    }
-    try {
-        const {id} = req.params
-        const newId = Number(id as string)
-         if (isNaN(newId)) {
-      throw CustomErrorHandler.BadRequest("Invalid user id");
-    }
-        const {old_password, new_password} = req.body as changePasswordDto
-        const foundedUser = await Auth.findByPk(newId)
-        if(!foundedUser){
-            throw CustomErrorHandler.UnAuthorized("User not found")
-        }
-        const isMatch = await bcrypt.compare(old_password, foundedUser.password)
-        if(!isMatch){
-            throw CustomErrorHandler.BadRequest("Old password is incorrect")
-        }
-         const hashedPassword = await bcrypt.hash(new_password, 12);
-         await foundedUser.update({ password: hashedPassword})
-         res.status(200).json({ message: "Password successfully changed" });
-    } catch (error) {
-        next(error)
-    }
-}
 
-export {register, verify, login, logout, resendOtp, forgotPassword, changePassword}
+export {register, verify, login, resendOtp, forgotPassword}
