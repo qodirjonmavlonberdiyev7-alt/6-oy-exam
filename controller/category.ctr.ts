@@ -58,7 +58,7 @@ export const updateCategory = async(req: Request, res: Response, next: NextFunct
             throw CustomErrorHandler.NotFound("Category not found")
         }
 
-        await foundedCategory.update(title as UpdateCategoryDto) 
+        await foundedCategory.update({title}) 
         res.status(200).json({
             message: "Category updated"
         })

@@ -3,12 +3,13 @@ import { addProduct, deleteProduct, getAllProducts, getOneProduct, updateProduct
 import verifyToken from "../middleware/auth.middleware.js"
 import isAdmin from "../middleware/admin.middleware.js"
 import upload from "../utils/multer.js"
+import { validateCreateProduct, validateProductIdParam, validateUpdateProduct } from "../middleware/product.middleware.js"
 
 const productRouter = Router()
 productRouter.get("/get_all_products",verifyToken, getAllProducts as RequestHandler)
-productRouter.get("/get_one_product/:id",verifyToken, getOneProduct as RequestHandler)
-productRouter.post("/add_product",verifyToken,isAdmin,upload.array("product_img",4), addProduct as RequestHandler)
-productRouter.put("/update_product",verifyToken,isAdmin,upload.array("product_img",4), updateProduct as RequestHandler)
-productRouter.delete("/delete_product/:id",verifyToken,isAdmin, deleteProduct as RequestHandler)
+productRouter.get("/get_one_product/:id",verifyToken,validateProductIdParam, getOneProduct as RequestHandler)
+productRouter.post("/add_product",verifyToken,isAdmin,upload.array("product_img",4),validateCreateProduct, addProduct as RequestHandler)
+productRouter.put("/update_product/:id",verifyToken,isAdmin,upload.array("product_img",4),validateProductIdParam,validateUpdateProduct, updateProduct as RequestHandler)
+productRouter.delete("/delete_product/:id",verifyToken,isAdmin,validateProductIdParam, deleteProduct as RequestHandler)
 
 export default productRouter

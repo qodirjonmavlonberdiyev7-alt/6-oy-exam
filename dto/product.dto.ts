@@ -5,6 +5,7 @@ export interface CreateProductDto {
   price: string;
   categoryId?: number;
   extra?: Record<string, any>;
+  adminId?: number
 }
 
 export interface UpdateProductDto {
@@ -15,5 +16,6 @@ export interface UpdateProductDto {
   quantity?: number;
   categoryId?: number;
    extra?: Record<string, any>;
+   adminId?: number
 }
 

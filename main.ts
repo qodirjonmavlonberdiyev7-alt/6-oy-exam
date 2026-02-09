@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser"
 import orderRouter from "./router/order.routes.js"
 import savedRouter from "./router/saved.routes.js"
 import profileRouter from "./router/profile.routes.js"
+import { errorMiddleware } from "./middleware/error.middleware.js"
 
 
 const app = express()
@@ -16,6 +17,7 @@ dotenv.config()
 app.use(cors())
 app.use(express.json())
 
+app.use("/images", express.static("upload/images"))
 //router
 app.use(cookieParser())
 app.use(authRouter)
@@ -24,6 +26,7 @@ app.use(productRouter)
 app.use(orderRouter)
 app.use(savedRouter)
 app.use(profileRouter)
+app.use(errorMiddleware)
 
 
 app.listen(process.env.PORT, () => {

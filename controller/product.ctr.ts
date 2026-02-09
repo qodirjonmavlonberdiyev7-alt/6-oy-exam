@@ -18,12 +18,12 @@ export const addProduct = async(req: Request, res: Response, next: NextFunction)
     try {
         const {title, description,quantity, price, categoryId,extra} = req.body as CreateProductDto;
 
-        const existingProduct = await Product.findOne({where: {name}});
+        const existingProduct = await Product.findOne({where: {title}});
         if(existingProduct){
             throw CustomErrorHandler.BadRequest("Product already exists");
         }
-
-        await Product.create({name, description, price,quantity, categoryId,extra});
+        const adminId = req.user?.id;
+        await Product.create({title, description, price,quantity, categoryId,extra,adminId});
 
         res.status(201).json({ message: "Product added" });
     } catch (error: any) {
@@ -54,7 +54,7 @@ export const updateProduct = async(req: Request, res: Response, next: NextFuncti
         if(!foundedProduct){
             throw CustomErrorHandler.NotFound("Product not found");
         }
-
+        
         await foundedProduct.update(req.body as UpdateProductDto);
 
         res.status(200).json({ message: "Product updated" });

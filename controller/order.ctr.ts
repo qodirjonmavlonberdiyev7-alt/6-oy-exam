@@ -29,7 +29,6 @@ const getOrders = async (req: Request, res: Response, next: NextFunction) => {
     });
 
 const result: OrderDto[] = orders.map(order => {
-  // 🔥 toJSON bilan plain object olamiz
   const plainOrder = order.toJSON() as unknown as {
     id: number;
     totalPrice: number;

@@ -7,8 +7,6 @@ import {
   type UpdateProfileDto,
 } from "../dto/user.dto.js";
 import { User } from "../model/user.model.js";
-import { SavedProduct } from "../model/savedProduct.model.js";
-import { Product } from "../model/product.model.js";
 import { Order } from "../model/order.model.js";
 
 // Get profile

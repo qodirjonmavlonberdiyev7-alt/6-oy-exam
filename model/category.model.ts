@@ -4,9 +4,8 @@ import sequelize from "../config/config.js";
 class Category extends Model{
 id!: number;
 title!: string;
-adminId!:number;
 description?: string;
-image_url!: string
+image_url?: string
 }
 
 Category.init(
@@ -32,9 +31,6 @@ Category.init(
     image_url: {
       type: DataTypes.STRING(500),
       allowNull: false
-    },
-    adminId: {
-      type: DataTypes.INTEGER,
     }
   },
   {
