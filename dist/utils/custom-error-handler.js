@@ -5,7 +5,6 @@ export class CustomErrorHandler extends Error {
         super(message);
         this.status = status;
         this.errors = errors;
-        // TypeScriptda Error extend qilinganda prototype set qilish tavsiya etiladi
         Object.setPrototypeOf(this, CustomErrorHandler.prototype);
     }
     static UnAuthorized(message, errors = []) {
@@ -22,6 +21,9 @@ export class CustomErrorHandler extends Error {
     }
     static InternalServerError(message, errors = []) {
         return new CustomErrorHandler(500, message, errors);
+    }
+    static Conflict(message, errors = []) {
+        return new CustomErrorHandler(409, message, errors);
     }
 }
 //# sourceMappingURL=custom-error-handler.js.map

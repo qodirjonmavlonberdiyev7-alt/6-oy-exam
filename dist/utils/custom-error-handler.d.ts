@@ -7,5 +7,6 @@ export declare class CustomErrorHandler extends Error {
     static NotFound(message: string, errors?: any[]): CustomErrorHandler;
     static Forbidden(message: string, errors?: any[]): CustomErrorHandler;
     static InternalServerError(message: string, errors?: any[]): CustomErrorHandler;
+    static Conflict(message: string, errors?: any[]): CustomErrorHandler;
 }
 //# sourceMappingURL=custom-error-handler.d.ts.map

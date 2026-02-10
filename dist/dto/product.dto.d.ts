@@ -1,22 +1,20 @@
 export interface CreateProductDto {
-    name: string;
+    title: string;
     description?: string;
+    quantity: number;
     price: string;
-    aksiya?: number;
-    image_url?: string;
     categoryId?: number;
-    chegirma?: number;
     extra?: Record<string, any>;
+    adminId?: number;
 }
 export interface UpdateProductDto {
-    id: number;
-    name?: string;
+    id?: number;
+    title?: string;
     description?: string;
     price?: string;
-    aksiya?: number;
-    image_url?: string;
+    quantity?: number;
     categoryId?: number;
-    chegirma?: number;
     extra?: Record<string, any>;
+    adminId?: number;
 }
 //# sourceMappingURL=product.dto.d.ts.map

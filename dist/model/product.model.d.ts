@@ -1,12 +1,10 @@
 import { Model } from "sequelize";
 export declare class Product extends Model {
-    id: number;
-    name: string;
+    title: string;
     description: string;
+    quantity: number;
     price: string;
-    aksiya: number;
-    image_url: string;
+    aminId: number;
     categoryId: number;
-    chegirma?: number;
 }
 //# sourceMappingURL=product.model.d.ts.map

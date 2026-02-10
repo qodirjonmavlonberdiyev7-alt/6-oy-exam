@@ -116,27 +116,6 @@ const login = async (req, res, next) => {
         next(error);
     }
 };
-//Logout
-const logout = async (req, res, next) => {
-    try {
-        res.clearCookie("access_token", {
-            httpOnly: true,
-            secure: true,
-            sameSite: "strict",
-        });
-        res.clearCookie("refresh_token", {
-            httpOnly: true,
-            secure: true,
-            sameSite: "strict",
-        });
-        res.status(200).json({
-            message: "Logged out successfully",
-        });
-    }
-    catch (error) {
-        next(error);
-    }
-};
 //Resend OTP
 const resendOtp = async (req, res, next) => {
     try {
@@ -193,30 +172,5 @@ const forgotPassword = async (req, res, next) => {
         next(error);
     }
 };
-//change Password
-const changePassword = async (req, res, next) => {
-    try {
-        const { id } = req.params;
-        const newId = Number(id);
-        if (isNaN(newId)) {
-            throw CustomErrorHandler.BadRequest("Invalid user id");
-        }
-        const { old_password, new_password } = req.body;
-        const foundedUser = await Auth.findByPk(newId);
-        if (!foundedUser) {
-            throw CustomErrorHandler.UnAuthorized("User not found");
-        }
-        const isMatch = await bcrypt.compare(old_password, foundedUser.password);
-        if (!isMatch) {
-            throw CustomErrorHandler.BadRequest("Old password is incorrect");
-        }
-        const hashedPassword = await bcrypt.hash(new_password, 12);
-        await foundedUser.update({ password: hashedPassword });
-        res.status(200).json({ message: "Password successfully changed" });
-    }
-    catch (error) {
-        next(error);
-    }
-};
-export { register, verify, login, logout, resendOtp, forgotPassword, changePassword };
+export { register, verify, login, resendOtp, forgotPassword };
 //# sourceMappingURL=auth.ctr.js.map

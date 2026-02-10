@@ -1,13 +1,12 @@
 import { Router } from "express";
-import { changePassword, forgotPassword, login, logout, register, resendOtp, verify } from "../controller/auth.ctr.js";
-import verifyToken from "../middleware/auth.middleware.js";
+import { forgotPassword, login, register, resendOtp, verify } from "../controller/auth.ctr.js";
+import { validate } from "../middleware/authValidate.middleware.js";
+import { forgotPasswordSchema, loginSchema, registerSchema, resendOtpSchema, verifyOtpSchema } from "../validator/auth.validator.js";
 const authRouter = Router();
-authRouter.post("/register", register);
-authRouter.post("/verify", verify);
-authRouter.post("/login", login);
-authRouter.post("/forgot_password", forgotPassword);
-authRouter.post("/logout", logout);
-authRouter.post("/resend_otp", resendOtp);
-authRouter.put("/change_password", verifyToken, changePassword);
+authRouter.post("/register", validate(registerSchema), register);
+authRouter.post("/verify", validate(verifyOtpSchema), verify);
+authRouter.post("/login", validate(loginSchema), login);
+authRouter.post("/forgot_password", validate(forgotPasswordSchema), forgotPassword);
+authRouter.post("/resend_otp", validate(resendOtpSchema), resendOtp);
 export default authRouter;
 //# sourceMappingURL=auth.routes.js.map

@@ -79,13 +79,13 @@ Auth.init({
     otpTime: {
         type: DataTypes.DATE,
         allowNull: true,
-        //   validate: {
-        //     isAfterNow(value: any) {
-        //       if (value && new Date(value) <= new Date()) {
-        //         throw new Error("otpTime hozirgi vaqtdan keyin bo'lishi kerak");
-        //       }
-        //     },
-        //   },
+        validate: {
+            isAfterNow(value) {
+                if (value && new Date(value) <= new Date()) {
+                    throw new Error("otpTime hozirgi vaqtdan keyin bo'lishi kerak");
+                }
+            },
+        },
     },
 }, {
     tableName: "auth",

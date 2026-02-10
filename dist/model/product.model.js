@@ -1,24 +1,20 @@
 import { DataTypes, Model } from "sequelize";
 import sequelize from "../config/config.js";
 export class Product extends Model {
-    id;
-    name;
+    title;
     description;
+    quantity;
     price;
-    aksiya;
-    image_url;
+    aminId;
     categoryId;
-    chegirma;
 }
 Product.init({
-    id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
-    name: { type: DataTypes.STRING, allowNull: false },
+    title: { type: DataTypes.STRING, allowNull: false },
     description: { type: DataTypes.TEXT },
     price: { type: DataTypes.STRING, allowNull: false },
-    aksiya: { type: DataTypes.INTEGER, defaultValue: 0 },
-    image_url: { type: DataTypes.STRING },
+    quantity: { type: DataTypes.NUMBER, allowNull: false },
+    adminId: { type: DataTypes.INTEGER, allowNull: true },
     categoryId: { type: DataTypes.INTEGER, allowNull: false },
-    chegirma: { type: DataTypes.INTEGER, allowNull: true },
 }, {
     tableName: "products",
     timestamps: true,

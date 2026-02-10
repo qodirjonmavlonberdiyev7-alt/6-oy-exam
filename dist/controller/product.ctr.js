@@ -12,12 +12,13 @@ export const getAllProducts = async (req, res, next) => {
 };
 export const addProduct = async (req, res, next) => {
     try {
-        const { name, description, price, aksiya, image_url, categoryId, chegirma, extra } = req.body;
-        const existingProduct = await Product.findOne({ where: { name } });
+        const { title, description, quantity, price, categoryId, extra } = req.body;
+        const existingProduct = await Product.findOne({ where: { title } });
         if (existingProduct) {
             throw CustomErrorHandler.BadRequest("Product already exists");
         }
-        await Product.create({ name, description, price, aksiya, image_url, categoryId, chegirma, extra, });
+        const adminId = req.user?.id;
+        await Product.create({ title, description, price, quantity, categoryId, extra, adminId });
         res.status(201).json({ message: "Product added" });
     }
     catch (error) {
@@ -41,7 +42,7 @@ export const getOneProduct = async (req, res, next) => {
 export const updateProduct = async (req, res, next) => {
     try {
         const { id } = req.params;
-        const { name, description, price, aksiya, image_url, categoryId, chegirma } = req.body;
+        const { title, description, price, quantity, categoryId } = req.body;
         const newId = Number(id);
         const foundedProduct = await Product.findByPk(newId);
         if (!foundedProduct) {

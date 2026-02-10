@@ -1,7 +1,7 @@
 export interface CreateCategoryDto {
-    name: string;
+    title: string;
 }
 export interface UpdateCategoryDto {
-    name?: string;
+    title?: string;
 }
 //# sourceMappingURL=category.dto.d.ts.map

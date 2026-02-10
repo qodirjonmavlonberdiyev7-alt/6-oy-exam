@@ -1,5 +1,5 @@
 import { CustomErrorHandler } from "../utils/custom-error-handler.js";
-import { Category } from "../model/category.model.js";
+import Category from "../model/category.model.js";
 Category.sync({ force: false });
 export const getAllCategory = async (req, res, next) => {
     try {
@@ -12,12 +12,12 @@ export const getAllCategory = async (req, res, next) => {
 };
 export const addCategory = async (req, res, next) => {
     try {
-        const { name } = req.body;
-        const existingCategory = await Category.findOne({ where: { name } });
+        const { title } = req.body;
+        const existingCategory = await Category.findOne({ where: { title } });
         if (existingCategory) {
             throw CustomErrorHandler.BadRequest("Category already exists");
         }
-        await Category.create({ name });
+        await Category.create({ title });
         res.status(201).json({
             message: "Category added"
         });
@@ -43,7 +43,7 @@ export const getOneCategory = async (req, res, next) => {
 export const updateCategory = async (req, res, next) => {
     try {
         const { id } = req.params;
-        const { name } = req.body;
+        const { title } = req.body;
         const newId = Number(id);
         if (isNaN(newId)) {
             throw CustomErrorHandler.BadRequest("Invalid category id");
@@ -52,7 +52,7 @@ export const updateCategory = async (req, res, next) => {
         if (!foundedCategory) {
             throw CustomErrorHandler.NotFound("Category not found");
         }
-        await foundedCategory.update({ name });
+        await foundedCategory.update({ title });
         res.status(200).json({
             message: "Category updated"
         });
